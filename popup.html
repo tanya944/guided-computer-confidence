@@ -1,0 +1,84 @@
+<!--
+Project: Guided Computer Confidence
+Course: COMP 499 - Capstone Project
+
+Purpose:
+Provides the browser extension popup interface
+for guidance settings and user controls.
+
+Author: Tanya Salvatierra
+Date Created: 10/18/2026
+Last Updated: 10/18/2026
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Guided Computer Confidence</title>
+
+    <!-- Connects the popup styling -->
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <!-- Main extension container -->
+    <main class="popup-container">
+
+        <!-- Extension title and description -->
+        <header class="popup-header">
+            <h1>Guided Computer Confidence</h1>
+
+            <p>
+                Learn to navigate the web with confidence.
+            </p>
+        </header>
+
+        <!-- Controls contextual guidance -->
+        <section class="settings-section">
+            <h2>Guidance Settings</h2>
+
+            <div class="setting-row">
+                <label for="guidance-toggle">
+                    Enable Contextual Guidance
+                </label>
+
+                <input type="checkbox" id="guidance-toggle" checked>
+            </div>
+
+            <p class="setting-description">
+                Receive helpful explanations when hovering
+                over unfamiliar website elements.
+            </p>
+        </section>
+
+        <!-- Explains how guidance works -->
+        <section class="information-section">
+            <h2>How It Works</h2>
+
+            <p>
+                Hover over buttons, links, or search fields
+                to discover what they do.
+            </p>
+
+            <p>
+                Guidance is designed to support your learning
+                without interrupting your browsing experience.
+            </p>
+        </section>
+
+        <!-- Displays the current development version -->
+        <footer class="popup-footer">
+            <p>Version 0.1.0</p>
+        </footer>
+
+    </main>
+
+    <!-- Connects future popup functionality -->
+    <script src="popup.js"></script>
+</body>
+
+</html>

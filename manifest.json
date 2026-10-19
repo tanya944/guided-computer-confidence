@@ -1,0 +1,28 @@
+{
+    "manifest_version": 3,
+    "name": "Guided Computer Confidence",
+    "version": "0.1.0",
+    "description": "COMP 499 Capstone Project. Browser extension providing contextual guidance and adaptive scaffolding to support independent web navigation.",
+    "action": {
+        "default_title": "Guided Computer Confidence",
+        "default_popup": "popup.html"
+    },
+    "permissions": [
+        "storage"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "http://*/*",
+                "https://*/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "content.css"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

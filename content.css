@@ -1,0 +1,114 @@
+/*
+Project: Guided Computer Confidence
+Course: COMP 499 - Capstone Project
+
+Purpose:
+Styles contextual guidance tooltips displayed
+over interactive webpage elements.
+Supports light and dark system appearances.
+
+Author: Tanya Salvatierra
+Date Created: 10/20/2026
+Last Updated: 10/20/2026
+*/
+
+/* Default light appearance */
+.gcc-tooltip {
+    color-scheme: light;
+
+    --gcc-background: #f7f8f5;
+    --gcc-text: #303b36;
+    --gcc-secondary-text: #59665e;
+    --gcc-border: #a4bfb3;
+    --gcc-accent: #507a68;
+}
+
+/* Uses dark appearance when requested by the system */
+@media (prefers-color-scheme: dark) {
+    .gcc-tooltip {
+        color-scheme: dark;
+
+        --gcc-background: #252c29;
+        --gcc-text: #f0f2ef;
+        --gcc-secondary-text: #c1cbc3;
+        --gcc-border: #6d8e7c;
+        --gcc-accent: #a4c4b5;
+    }
+}
+
+/* Main tooltip container */
+.gcc-tooltip {
+    position: fixed;
+    z-index: 2147483647;
+
+    width: max-content;
+    max-width: min(250px, calc(100vw - 24px));
+    box-sizing: border-box;
+
+    padding: 10px 12px;
+    border: 1px solid var(--gcc-border);
+    border-radius: 6px;
+
+    background-color: var(--gcc-background);
+    color: var(--gcc-text);
+
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.45;
+    text-align: left;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+
+    /* Prevents tooltips from blocking website interactions */
+    pointer-events: none;
+
+    /* Prevents website styling from changing the tooltip */
+    margin: 0;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Tooltip heading */
+.gcc-tooltip-title {
+    display: block;
+    margin: 0 0 4px;
+
+    color: var(--gcc-accent);
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+/* Tooltip explanation */
+.gcc-tooltip-description {
+    margin: 0;
+    padding: 0;
+
+    color: var(--gcc-text);
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.45;
+}
+
+/* Keeps tooltips readable on smaller screens */
+@media (max-width: 480px) {
+    .gcc-tooltip {
+        max-width: calc(100vw - 20px);
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .gcc-tooltip-title,
+    .gcc-tooltip-description {
+        font-size: 12px;
+    }
+}
+
+/* Disables unnecessary motion when requested */
+@media (prefers-reduced-motion: reduce) {
+    .gcc-tooltip {
+        animation: none !important;
+        transition: none !important;
+    }
+}

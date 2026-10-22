@@ -1,3 +1,4 @@
+
 /*
 Project: Guided Computer Confidence
 Course: COMP 499 - Capstone Project
@@ -5,22 +6,35 @@ Course: COMP 499 - Capstone Project
 Purpose:
 Detects common interactive webpage elements and
 provides contextual guidance through hover tooltips.
+Positions tooltips near the cursor without blocking interactions.
 
 Author: Tanya Salvatierra
 Date Created: 10/20/2026
-Last Updated: 10/20/2026
+Last Updated: 10/22/2026
 */
 
 // Stores the user's guidance preference
 let guidanceEnabled = true;
 
-// Tracks the current element and tooltip
+// Tracks the active element and tooltip
 let activeElement = null;
 let tooltip = null;
 let hoverTimer = null;
 
-// Defines the delay before showing guidance
+// Tracks the cursor position
+let cursorX = 0;
+let cursorY = 0;
+
+// Tracks cursor movement during the hover delay
+let hoverStartX = 0;
+let hoverStartY = 0;
+
+// Defines tooltip timing and positioning
 const HOVER_DELAY = 700;
+const CURSOR_OFFSET_X = 16;
+const CURSOR_OFFSET_Y = 20;
+const SCREEN_PADDING = 8;
+const MOVEMENT_TOLERANCE = 12;
 
 // Provides explanations for common webpage elements
 const guidanceMessages = {
@@ -36,31 +50,57 @@ const guidanceMessages = {
 
     search: {
         title: "Search Field",
+        description: "Search fields help you find information using keywords."
+    },
+
+    input: {
+        title: "Text Field",
         description: "Text fields allow you to enter information."
     }
 };
 
-// Identitiefs the type of interactive element
+// Identifies common interactive webpage elements
 function identifyElement(element) {
-    if (!element) {
+    if (!(element instanceof Element)) {
         return null;
     }
 
+    // Finds the nearest supported interactive element
     const interactiveElement = element.closest(
-        "button, a, input, textarea, [role='button'], [role='link'], [role='searchbox']"
+        "button, a, input, textarea, " +
+        "[role='button'], [role='link'], [role='searchbox']"
     );
-
 
     if (!interactiveElement) {
         return null;
     }
 
     const tag = interactiveElement.tagName.toLowerCase();
-    const type = (interactiveElement.getAttribute("type") || "").toLowerCase();
-    const role = interactiveElement.getAttribute("role");
+    const type = (
+        interactiveElement.getAttribute("type") || ""
+    ).toLowerCase();
+    const role = (
+        interactiveElement.getAttribute("role") || ""
+    ).toLowerCase();
+
+    // Recognizes search fields
+    if (
+        (tag === "input" && type === "search") ||
+        role === "searchbox"
+    ) {
+        return {
+            element: interactiveElement,
+            type: "search"
+        };
+    }
 
     // Recognizes buttons
-    if (tag === "button" || role === "button") {
+    if (
+        tag === "button" ||
+        role === "button" ||
+        (tag === "input" &&
+            ["button", "submit", "reset"].includes(type))
+    ) {
         return {
             element: interactiveElement,
             type: "button"
@@ -75,17 +115,11 @@ function identifyElement(element) {
         };
     }
 
-    // Recognizes search fields
-    if (tag === "search" || role === "searchbox") {
-        return {
-            element: interactiveElement,
-            type: "search"
-        };
-    }
     // Recognizes text fields
     if (
         tag === "textarea" ||
-        (tag === "input" && ["text", "email", "url", "tel", ""].includes(type))
+        (tag === "input" &&
+            ["text", "email", "url", "tel", ""].includes(type))
     ) {
         return {
             element: interactiveElement,
@@ -104,7 +138,7 @@ function hideTooltip() {
     }
 }
 
-// Stops any pending guidance
+// Stops pending guidance and removes the tooltip
 function clearGuidance() {
     clearTimeout(hoverTimer);
     hoverTimer = null;
@@ -112,9 +146,54 @@ function clearGuidance() {
     hideTooltip();
 }
 
-// Displays guidance beside the selected element
+// Positions the tooltip near the cursor
+function positionTooltip() {
+    if (!tooltip) {
+        return;
+    }
+
+    // Measures the tooltip after it is added
+    const tooltipRect = tooltip.getBoundingClientRect();
+
+    // Places the tooltip below and right of the cursor
+    let left = cursorX + CURSOR_OFFSET_X;
+    let top = cursorY + CURSOR_OFFSET_Y;
+
+    // Moves the tooltip left near the right screen edge
+    if (left + tooltipRect.width > window.innerWidth) {
+        left = cursorX - tooltipRect.width - CURSOR_OFFSET_X;
+    }
+
+    // Moves the tooltip above near the bottom screen edge
+    if (top + tooltipRect.height > window.innerHeight) {
+        top = cursorY - tooltipRect.height - CURSOR_OFFSET_Y;
+    }
+
+    // Keeps the tooltip inside the visible screen
+    left = Math.max(
+        SCREEN_PADDING,
+        Math.min(
+            left,
+            window.innerWidth - tooltipRect.width - SCREEN_PADDING
+        )
+    );
+
+    top = Math.max(
+        SCREEN_PADDING,
+        Math.min(
+            top,
+            window.innerHeight - tooltipRect.height - SCREEN_PADDING
+        )
+    );
+
+    // Applies the final position
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+}
+
+// Displays contextual guidance
 function showTooltip(element, type) {
-    if (!guidanceEnabled) {
+    if (!guidanceEnabled || !element.isConnected) {
         return;
     }
 
@@ -124,7 +203,7 @@ function showTooltip(element, type) {
         return;
     }
 
-    // Removes any previous tooltip
+    // Removes the previous tooltip
     hideTooltip();
 
     // Creates the tooltip container
@@ -142,69 +221,93 @@ function showTooltip(element, type) {
     description.className = "gcc-tooltip-description";
     description.textContent = message.description;
 
+    // Adds the message to the tooltip
     tooltip.appendChild(title);
     tooltip.appendChild(description);
 
+    // Adds the tooltip to the webpage
     document.body.appendChild(tooltip);
 
-    // Positions the tooltip near the element
-    const elementRect = element.getBoundingClientRect();
-    const tooltipRect = tooltip.getBoundingClientRect();
-
-    const spacing = 8;
-
-    let top = elementRect.bottom + spacing;
-    let left = elementRect.left;
-
-    // Moves the tooltip above if space is limited
-    if (top + tooltipRect.height > window.innerHeight) {
-        top = elementRect.top - tooltipRect.height - spacing;
-    }
-
-    // Keeps the tooltip inside the visible page
-    left = Math.max(
-        spacing,
-        Math.min(left, window.innerWidth - tooltipRect.width - spacing)
-    );
-
-    top = Math.max(
-        spacing,
-        Math.min(top, window.innerHeight - tooltipRect.height - spacing)
-    );
-
-    tooltip.style.top = `${top}px`;
-    tooltip.style.left = `${left}px`;
+    // Positions the tooltip near the cursor
+    positionTooltip();
 }
 
-// Detects when the cursor moves over an element
+// Starts guidance for the selected element
+function startGuidance(result) {
+    activeElement = result.element;
+    clearGuidance();
+
+    // Records the cursor's starting position
+    hoverStartX = cursorX;
+    hoverStartY = cursorY;
+
+    // Waits before showing guidance
+    hoverTimer = setTimeout(() => {
+        hoverTimer = null;
+
+        // Measures cursor movement during the delay
+        const movement = Math.hypot(
+            cursorX - hoverStartX,
+            cursorY - hoverStartY
+        );
+
+        // Avoids showing guidance after significant movement
+        if (movement > MOVEMENT_TOLERANCE) {
+            return;
+        }
+
+        // Confirms the user is still hovering over the element
+        const hoveredElement = document.elementFromPoint(
+            cursorX,
+            cursorY
+        );
+
+        if (
+            guidanceEnabled &&
+            activeElement === result.element &&
+            hoveredElement &&
+            (
+                hoveredElement === result.element ||
+                result.element.contains(hoveredElement)
+            )
+        ) {
+            showTooltip(result.element, result.type);
+        }
+    }, HOVER_DELAY);
+}
+
+// Updates the cursor's position
+document.addEventListener("mousemove", (event) => {
+    cursorX = event.clientX;
+    cursorY = event.clientY;
+}, { passive: true });
+
+// Detects when the cursor enters an interactive element
 document.addEventListener("mouseover", (event) => {
     if (!guidanceEnabled) {
         return;
     }
 
+    // Records the cursor position
+    cursorX = event.clientX;
+    cursorY = event.clientY;
+
     const result = identifyElement(event.target);
 
-    // Clears guidance when no interactive element is found
+    // Clears guidance over unsupported elements
     if (!result) {
         activeElement = null;
         clearGuidance();
         return;
     }
 
-    // Prevents restarting guidance for the same element
+    // Keeps guidance active for the same element
     if (activeElement === result.element) {
         return;
     }
 
-    activeElement = result.element;
-    clearGuidance();
-
-    // Waits before showing contextual guidance
-    hoverTimer = setTimeout(() => {
-        if (activeElement === result.element && guidanceEnabled) {
-            showTooltip(result.element, result.type);
-        }
-    }, HOVER_DELAY);
+    // Starts the hover guidance delay
+    startGuidance(result);
 });
 
 // Hides guidance when leaving the active element
@@ -215,37 +318,59 @@ document.addEventListener("mouseout", (event) => {
 
     const nextElement = event.relatedTarget;
 
-    // Keeps guidance while moving inside the same element
-    if (nextElement && activeElement.contains(nextElement)) {
+    // Keeps guidance while moving within the same element
+    if (
+        nextElement instanceof Node &&
+        activeElement.contains(nextElement)
+    ) {
         return;
     }
 
+    // Removes guidance after leaving the element
     if (activeElement.contains(event.target)) {
         activeElement = null;
         clearGuidance();
     }
 });
 
-// Hides guidance when clicking an element
+// Hides guidance after clicking
 document.addEventListener("click", () => {
     activeElement = null;
     clearGuidance();
 });
 
-// Hides guidance when scrolling
+// Hides guidance while scrolling
 window.addEventListener("scroll", () => {
     activeElement = null;
     clearGuidance();
 }, true);
 
-// Loads the saved guidance preference
-chrome.storage.local.get({ guidanceEnabled: true }, (result) => {
-    guidanceEnabled = result.guidanceEnabled;
+// Hides guidance when the browser window loses focus
+window.addEventListener("blur", () => {
+    activeElement = null;
+    clearGuidance();
 });
 
-// Updates guidance when the popup setting changes
+// Loads the saved guidance preference
+chrome.storage.local.get(
+    { guidanceEnabled: true },
+    (result) => {
+        guidanceEnabled = result.guidanceEnabled;
+
+        // Clears guidance if the setting is disabled
+        if (!guidanceEnabled) {
+            activeElement = null;
+            clearGuidance();
+        }
+    }
+);
+
+// Responds when the popup changes the guidance setting
 chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes.guidanceEnabled) {
+    if (
+        areaName !== "local" ||
+        !changes.guidanceEnabled
+    ) {
         return;
     }
 

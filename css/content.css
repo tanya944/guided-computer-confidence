@@ -1,0 +1,429 @@
+/*
+* Tanya Salvatierra
+* COMP 499 - Capstone Project
+* Guided Computer Confidence
+*
+* Last Updated: 11/27/2026
+*
+* Styles contextual guidance tooltips, floating Help controls,
+* and the settings panel displayed directly on webpages.
+* Supports light and dark system appearances.
+*/
+
+/* Styles the contextual guidance tooltip */
+.gcc-tooltip {
+    --gcc-bg: #f8faf7;
+    --gcc-text: #28352f;
+    --gcc-border: #94b5a2;
+    --gcc-accent: #356b53;
+
+    position: fixed !important;
+    z-index: 2147483647 !important;
+
+    width: max-content !important;
+    max-width: min(260px, calc(100vw - 20px)) !important;
+    box-sizing: border-box !important;
+
+    padding: 9px 11px !important;
+    border: 1px solid var(--gcc-border) !important;
+    border-radius: 5px !important;
+
+    background: var(--gcc-bg) !important;
+    color: var(--gcc-text) !important;
+
+    font: 13px/1.4 Arial, sans-serif !important;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14) !important;
+
+    pointer-events: none !important;
+    text-align: left !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    margin: 0 !important;
+}
+
+/* Styles the tooltip heading */
+.gcc-tooltip-title {
+    display: block !important;
+    color: var(--gcc-accent) !important;
+    font: bold 13px/1.4 Arial, sans-serif !important;
+    margin: 0 0 3px !important;
+}
+
+/* Styles the tooltip explanation */
+.gcc-tooltip-description {
+    color: var(--gcc-text) !important;
+    font: 13px/1.4 Arial, sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Supports dark appearance for guidance tooltips */
+@media (prefers-color-scheme: dark) {
+    .gcc-tooltip {
+        --gcc-bg: #29332d;
+        --gcc-text: #f1f5f0;
+        --gcc-border: #829e8e;
+        --gcc-accent: #b7d7c4;
+    }
+}
+
+/* Keeps both floating buttons together */
+#gcc-controls {
+    position: fixed !important;
+    bottom: 18px !important;
+    right: 18px !important;
+    z-index: 2147483646 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+
+    font-family: Arial, sans-serif !important;
+}
+
+/* Styles the floating Help button */
+#gcc-help-button {
+    background: #356b53 !important;
+    color: #ffffff !important;
+
+    border: 1px solid #a4c5b1 !important;
+    border-radius: 22px !important;
+
+    padding: 10px 15px !important;
+    font: 600 13px Arial, sans-serif !important;
+
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px #0003 !important;
+}
+
+/* Styles the Settings button beside Help */
+#gcc-settings-button {
+    background: #f8faf7 !important;
+    color: #356b53 !important;
+
+    border: 1px solid #94b5a2 !important;
+    border-radius: 22px !important;
+
+    padding: 10px 14px !important;
+    font: 600 13px Arial, sans-serif !important;
+
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px #0002 !important;
+}
+
+/* Gives users feedback when hovering over the buttons */
+#gcc-help-button:hover,
+#gcc-settings-button:hover {
+    filter: brightness(0.95) !important;
+}
+
+/* Makes the floating controls accessible by keyboard */
+#gcc-help-button:focus-visible,
+#gcc-settings-button:focus-visible {
+    outline: 3px solid #b9d8c4 !important;
+    outline-offset: 3px !important;
+}
+
+/* Hides the Help button when guidance is disabled */
+#gcc-help-button[hidden] {
+    display: none !important;
+}
+
+/* Highlights Help when an inactivity reminder appears */
+#gcc-help-button.gcc-attention {
+    outline: 3px solid #b9d8c4 !important;
+    outline-offset: 3px !important;
+    animation: gcc-pulse 1s ease-in-out 2 !important;
+}
+
+/* Creates a small reminder animation */
+@keyframes gcc-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(123, 158, 145, 0.45);
+    }
+
+    50% {
+        box-shadow: 0 0 0 7px rgba(123, 158, 145, 0.15);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(123, 158, 145, 0);
+    }
+}
+
+/* Styles the settings panel displayed above the buttons */
+#gcc-settings-panel {
+    --gcc-panel-bg: #f8faf7;
+    --gcc-panel-text: #28352f;
+    --gcc-panel-border: #94b5a2;
+    --gcc-panel-accent: #356b53;
+    --gcc-panel-muted: #59675f;
+
+    position: fixed !important;
+    bottom: 72px !important;
+    right: 18px !important;
+    z-index: 2147483647 !important;
+
+    width: 330px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100vh - 95px) !important;
+    overflow-y: auto !important;
+
+    box-sizing: border-box !important;
+    padding: 16px !important;
+
+    background: var(--gcc-panel-bg) !important;
+    color: var(--gcc-panel-text) !important;
+
+    border: 1px solid var(--gcc-panel-border) !important;
+    border-radius: 10px !important;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18) !important;
+
+    font: 13px/1.5 Arial, sans-serif !important;
+    text-align: left !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+
+    animation: gcc-panel-open 0.18s ease-out !important;
+}
+
+/* Prevents the panel from appearing when closed */
+#gcc-settings-panel[hidden] {
+    display: none !important;
+}
+
+/* Creates a subtle opening animation */
+@keyframes gcc-panel-open {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Arranges the panel title and close button */
+#gcc-settings-panel .gcc-panel-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+
+    margin-bottom: 15px !important;
+}
+
+/* Styles the panel heading */
+#gcc-settings-panel h2 {
+    color: var(--gcc-panel-text) !important;
+    font: bold 17px/1.3 Arial, sans-serif !important;
+    margin: 0 !important;
+}
+
+/* Styles the learning progress heading */
+#gcc-settings-panel h3 {
+    color: var(--gcc-panel-text) !important;
+    font: bold 14px/1.4 Arial, sans-serif !important;
+
+    margin: 18px 0 8px !important;
+    padding-top: 12px !important;
+
+    border-top: 1px solid var(--gcc-panel-border) !important;
+}
+
+/* Styles the panel close button */
+#gcc-settings-panel .gcc-close-button {
+    background: transparent !important;
+    color: var(--gcc-panel-text) !important;
+
+    border: none !important;
+    border-radius: 4px !important;
+
+    font: 22px Arial, sans-serif !important;
+    cursor: pointer !important;
+
+    padding: 0 5px !important;
+}
+
+/* Places the guidance checkbox beside its label */
+#gcc-settings-panel .gcc-setting-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    margin-bottom: 14px !important;
+    font-weight: bold !important;
+}
+
+/* Styles labels above dropdown menus */
+#gcc-settings-panel .gcc-field-label {
+    display: block !important;
+    color: var(--gcc-panel-text) !important;
+
+    font: 600 13px Arial, sans-serif !important;
+    margin: 12px 0 6px !important;
+}
+
+/* Styles assistance and reminder dropdown menus */
+#gcc-settings-panel select {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    padding: 9px !important;
+    margin: 0 0 12px !important;
+
+    background: var(--gcc-panel-bg) !important;
+    color: var(--gcc-panel-text) !important;
+
+    border: 1px solid var(--gcc-panel-border) !important;
+    border-radius: 5px !important;
+
+    font: 13px Arial, sans-serif !important;
+    cursor: pointer !important;
+}
+
+/* Uses the extension's accent color for the checkbox */
+#gcc-settings-panel input[type="checkbox"] {
+    width: 17px !important;
+    height: 17px !important;
+
+    accent-color: #356b53 !important;
+    cursor: pointer !important;
+}
+
+/* Styles the primary practice button */
+#gcc-settings-panel .gcc-primary-button {
+    display: block !important;
+    width: 100% !important;
+
+    margin-top: 12px !important;
+    padding: 10px !important;
+
+    background: #356b53 !important;
+    color: #ffffff !important;
+
+    border: 1px solid #356b53 !important;
+    border-radius: 5px !important;
+
+    font: 600 13px Arial, sans-serif !important;
+    cursor: pointer !important;
+}
+
+/* Styles the pause and reset buttons */
+#gcc-settings-panel .gcc-secondary-button {
+    display: block !important;
+    width: 100% !important;
+
+    margin-top: 9px !important;
+    padding: 9px !important;
+
+    background: transparent !important;
+    color: var(--gcc-panel-accent) !important;
+
+    border: 1px solid var(--gcc-panel-border) !important;
+    border-radius: 5px !important;
+
+    font: 13px Arial, sans-serif !important;
+    cursor: pointer !important;
+}
+
+/* Displays saved progress for each skill */
+#gcc-settings-panel .gcc-progress-line {
+    color: var(--gcc-panel-muted) !important;
+    font: 12px/1.5 Arial, sans-serif !important;
+
+    margin: 5px 0 !important;
+    padding: 0 !important;
+}
+
+/* Displays confirmation after changing a setting */
+#gcc-panel-status {
+    color: var(--gcc-panel-muted) !important;
+    font: 12px/1.5 Arial, sans-serif !important;
+
+    margin: 12px 0 0 !important;
+    min-height: 18px !important;
+}
+
+/* Makes all panel controls easier to use with a keyboard */
+#gcc-settings-panel button:focus-visible,
+#gcc-settings-panel select:focus-visible,
+#gcc-settings-panel input:focus-visible {
+    outline: 2px solid #7b9e91 !important;
+    outline-offset: 3px !important;
+}
+
+/* Supports dark system appearance */
+@media (prefers-color-scheme: dark) {
+    #gcc-settings-button {
+        background: #29332d !important;
+        color: #b7d7c4 !important;
+        border-color: #829e8e !important;
+    }
+
+    #gcc-help-button {
+        background: #a6cbb6 !important;
+        color: #1c3026 !important;
+    }
+
+    #gcc-settings-panel {
+        --gcc-panel-bg: #29332d;
+        --gcc-panel-text: #f1f5f0;
+        --gcc-panel-border: #829e8e;
+        --gcc-panel-accent: #b7d7c4;
+        --gcc-panel-muted: #c1cbc3;
+    }
+
+    #gcc-settings-panel .gcc-primary-button {
+        background: #a6cbb6 !important;
+        color: #1c3026 !important;
+        border-color: #a6cbb6 !important;
+    }
+}
+
+/* Removes animation for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+    #gcc-settings-panel,
+    #gcc-help-button {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Uses stronger contrast for settings labels on any website */
+#gcc-settings-panel .gcc-setting-row,
+#gcc-settings-panel .gcc-setting-row span,
+#gcc-settings-panel label {
+    color: var(--gcc-panel-text) !important;
+    opacity: 1 !important;
+}
+
+/* Makes the guidance toggle easier to select and read */
+#gcc-settings-panel .gcc-setting-row {
+    min-height: 42px !important;
+    padding: 6px 0 !important;
+    cursor: pointer !important;
+}
+
+/* Improves the contrast of secondary information */
+#gcc-settings-panel .gcc-progress-line,
+#gcc-panel-status {
+    color: var(--gcc-panel-muted) !important;
+}
+
+/* Gives controls a visible focus outline in both themes */
+#gcc-settings-panel :is(button, select, input):focus-visible {
+    outline: 3px solid var(--gcc-panel-accent) !important;
+    outline-offset: 3px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    #gcc-settings-panel {
+        --gcc-panel-muted: #d1ddd4;
+    }
+}

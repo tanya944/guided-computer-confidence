@@ -1,0 +1,118 @@
+<!--
+* Tanya Salvatierra
+* COMP 499 - Capstone Project
+* Guided Computer Confidence
+*
+* Last Updated: 11/27/2026
+*
+* Displays the extension's settings, assistance controls,
+* and the user's locally stored learning progress.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guided Computer Confidence</title>
+
+    <!-- Connects the popup styling -->
+    <link rel="stylesheet" href="css/popup.css">
+</head>
+
+<body>
+    <main class="popup">
+
+        <!-- Extension title and description -->
+        <header class="heading">
+
+            <h1>Guided Computer Confidence</h1>
+
+            <p>
+                Explore websites with guidance when you need it.
+            </p>
+        </header>
+
+        <!-- Controls the user's assistance settings -->
+        <section class="panel">
+            <h2>Assistance settings</h2>
+
+            <label class="toggle-row" for="enabled">
+                Enable guidance
+                <input id="enabled" type="checkbox">
+            </label>
+
+            <label class="field-label" for="mode">
+                Assistance mode
+            </label>
+
+            <select id="mode">
+                <option value="constant">
+                    Constant — show automatic hints
+                </option>
+                <option value="minimal">
+                    Minimal — reduce practiced skills
+                </option>
+                <option value="off">
+                    Off — manual help only
+                </option>
+            </select>
+
+            <label class="field-label small" for="idle">
+                Gentle inactivity reminder
+            </label>
+
+            <select id="idle">
+                <option value="0">Disabled</option>
+                <option value="15">15 seconds</option>
+                <option value="30">30 seconds</option>
+                <option value="60">60 seconds</option>
+            </select>
+
+            <!-- Allows users to request or pause guidance -->
+            <button class="primary" id="request" type="button">
+                Request help on this page
+            </button>
+
+            <button class="text-button" id="snooze" type="button">
+                Pause automatic hints for 5 minutes
+            </button>
+
+            <p class="small" id="status" role="status"></p>
+        </section>
+
+        <!-- Displays progress from completed practice tasks -->
+        <section class="panel">
+            <h2>Learning progress</h2>
+
+            <div id="progress"></div>
+
+            <p class="small">
+                Progress is based on practice tasks, not a measure
+                of intelligence or confidence.
+            </p>
+
+            <!-- Opens practice lessons and resets progress -->
+            <button class="primary" id="practice" type="button">
+                Open practice lessons
+            </button>
+
+            <button class="text-button" id="reset" type="button">
+                Reset learning progress
+            </button>
+        </section>
+
+        <!-- Displays extension information -->
+        <footer>
+            Local settings · No account required
+        </footer>
+
+    </main>
+
+    <!-- Connects the popup functionality -->
+    <script src="js/pause.js"></script>
+    <script src="js/popup.js"></script>
+</body>
+
+</html>

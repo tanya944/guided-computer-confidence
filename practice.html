@@ -1,0 +1,141 @@
+<!--
+* Tanya Salvatierra
+* COMP 499 - Capstone Project
+* Guided Computer Confidence
+*
+* Last Updated: 11/27/2026
+*
+* Displays practice tasks with different webpage layouts
+* so users can practice navigating familiar and unfamiliar controls.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice - Guided Computer Confidence</title>
+
+    <!-- Connects the practice page styling -->
+    <link rel="stylesheet" href="css/practice.css">
+</head>
+
+<body>
+    <main class="shell">
+
+        <!-- Practice page introduction -->
+        <header>
+            <div class="eyebrow">
+                GUIDED COMPUTER CONFIDENCE
+            </div>
+
+            <h1>Practice navigating unfamiliar websites</h1>
+
+            <p>
+                These are simulated pages. You will not enter personal
+                information or visit external websites.
+            </p>
+        </header>
+
+        <!-- Collects the user's initial confidence rating -->
+        <section class="panel" id="setup">
+            <h2>Before you begin</h2>
+
+            <label for="confidence">
+                How confident do you feel navigating unfamiliar websites?
+            </label>
+
+            <select id="confidence">
+                <option value="">Choose a rating</option>
+                <option value="1">1 — Not confident</option>
+                <option value="2">2</option>
+                <option value="3">3 — Somewhat confident</option>
+                <option value="4">4</option>
+                <option value="5">5 — Very confident</option>
+            </select>
+
+            <p>
+                There are six tasks: three skills, each practiced in two
+                different layouts. Try the second layout without hints if you can.
+            </p>
+
+            <button id="start" type="button">
+                Start practice
+            </button>
+        </section>
+
+        <!-- Displays the current practice task -->
+        <section class="panel" id="lesson" hidden>
+            <div class="row">
+                <strong id="step"></strong>
+                <span id="phase"></span>
+            </div>
+
+            <h2 id="instruction"></h2>
+
+            <!-- Displays the simulated website -->
+            <div class="mock-site" id="site" role="group" aria-label="Simulated website practice task">
+            </div>
+
+            <!-- Allows users to request help or skip a task -->
+            <div class="row">
+                <button class="secondary" id="hint" type="button">
+                    Give me a hint
+                </button>
+
+                <button class="secondary" id="skip" type="button">
+                    Skip task
+                </button>
+            </div>
+
+            <p id="hint-text" role="status"></p>
+            <p id="feedback" role="status"></p>
+        </section>
+
+        <!-- Displays practice results -->
+        <section class="panel" id="summary" hidden>
+            <h2>Practice summary</h2>
+
+            <div id="results"></div>
+
+            <!-- Collects the user's final confidence rating -->
+            <label for="after">
+                How confident do you feel now?
+            </label>
+
+            <select id="after">
+                <option value="">Choose a rating</option>
+                <option value="1">1 — Not confident</option>
+                <option value="2">2</option>
+                <option value="3">3 — Somewhat confident</option>
+                <option value="4">4</option>
+                <option value="5">5 — Very confident</option>
+            </select>
+
+            <!-- Saves the completed practice session -->
+            <button id="save" type="button">
+                Save session results
+            </button>
+
+            <p id="saved" role="status"></p>
+
+            <button class="secondary" id="again" type="button">
+                Practice again
+            </button>
+        </section>
+
+        <!-- Explains where practice results are stored -->
+        <footer>
+            Practice results stay in local extension storage.
+            Completing tasks is evidence of performance,
+            not proof of long-term learning.
+        </footer>
+
+    </main>
+
+    <!-- Connects the practice page functionality -->
+    <script src="js/practice.js"></script>
+</body>
+
+</html>

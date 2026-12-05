@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Guided Computer Confidence",
+  "version": "0.5.0",
+  "description": "Context-aware web guidance with practice-based skill-specific scaffolding.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "js/background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Guided Computer Confidence"
+  },
+  "commands": {
+    "request-guidance": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Request guidance on the current webpage"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "js/guidance.js",
+        "js/pause.js",
+        "js/content.js"
+      ],
+      "css": [
+        "css/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
